@@ -360,8 +360,11 @@ async function endAttack() {
 }
 
 // ─────────────────────────────── Taxe de commandant (EDH) ───────────────────────────────
-// Un compteur par carte présente dans ma zone Commander au début de la partie (1, ou 2 avec un partenaire).
+// Un compteur par carte présente dans ma zone Commander au début de la partie (1, ou 2 avec un partenaire, jamais plus).
 // Chaque sortie de la carte de la zone Commander ajoute 1 au compteur (nombre de fois où la taxe {2} s'applique).
+
+/** Nombre maximum de compteurs de taxe (commandant + partenaire ou background) */
+const MAX_COMMANDER_TAX_COUNTERS = 2
 
 /** Clé stable d'une carte de commandant : l'id de la carte dans la liste des cartes, sinon l'id d'instance */
 function commanderKey(card) {
@@ -371,7 +374,9 @@ function commanderKey(card) {
 /** onPlayersReady de CommanderTax : crée un compteur par carte de ma zone Commander, sans écraser une partie en cours */
 function initCommanderTax() {
   if ((game.data.CommanderTax.entries ?? []).length > 0) return
-  const commanders = (cards?.Commander ?? []).filter(card => String(card?.owner) === String(game.playerId))
+  const commanders = (cards?.Commander ?? [])
+    .filter(card => String(card?.owner) === String(game.playerId))
+    .slice(0, MAX_COMMANDER_TAX_COUNTERS)
   game.data.CommanderTax.entries = commanders.map(card => ({
     key: commanderKey(card),
     name: functions.getCardData(card)?.name ?? "",
@@ -396,9 +401,8 @@ function commanderLeft(transitionCards) {
 }
 
 /** Modification manuelle d'un compteur de taxe */
-function setCommanderTax(key, value, delta) {
+function setCommanderTax(key, value) {
   const entries = (game.data.CommanderTax.entries ?? []).map(e => (e.key === key ? { ...e, casts: Number(value) || 0 } : e))
   game.data.CommanderTax.entries = entries
-  const entry = entries.find(e => e.key === key)
-  functions.chatLog(`${entry?.name || "Commander"} tax is now at ${value} (${delta > 0 ? "+" + delta : delta})`)
+  functions.chatLog(`Commander tax is now at ${value}`)
 }

@@ -299,19 +299,13 @@ function combatOnOpponent(opponentGame) {
   refreshLanes()
 }
 
-/** transitionCards peut être un tableau ou un objet indexé : renvoie toujours un tableau de cartes */
-function toCardList(transitionCards) {
-  if (!transitionCards) return []
-  return Array.isArray(transitionCards) ? transitionCards : Object.values(transitionCards)
-}
-
 /**
  * onCardsEnter des sections d'attaque : retient la section et l'index d'où vient chacune de mes cartes
  * (card.position, telle qu'elle était avant d'entrer), dans CombatEnd.origins. Une carte qui passe d'une section
  * d'attaque à une autre garde l'origine déjà enregistrée.
  */
 function rememberOrigin(attackSection, transitionCards) {
-  const entered = toCardList(transitionCards)
+  const entered = transitionCards ?? []
   combatLog("rememberOrigin:", attackSection, entered.map(card => ({ id: card?.id, owner: card?.owner, position: card?.position })))
   const mine = entered.filter(card => String(card?.owner) === String(game.playerId))
   if (mine.length === 0) return
@@ -337,6 +331,7 @@ function rememberOrigin(attackSection, transitionCards) {
 /**
  * Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent, remet chacune
  * à son index d'origine (updateCards, par index croissant), puis replace les cartes.
+ * La position envoyée à updateCards reprend tous les champs de card.position et ne remplace que section et index.
  */
 async function endAttack() {
   const origins = { ...(game.data.CombatEnd.origins ?? {}) }
@@ -365,7 +360,9 @@ async function endAttack() {
     await functions.moveCards(entries.map(entry => entry.card), destination)
     for (const entry of entries) {
       if (!combatIsSet(entry.index)) continue
-      await functions.updateCards([entry.card], { position: { section: destination, index: entry.index } })
+      const position = { ...(entry.card.position ?? {}), section: destination, index: entry.index }
+      combatLog("endAttack: updateCards", entry.card.id, "position", position)
+      await functions.updateCards([entry.card], { position })
     }
   }
 

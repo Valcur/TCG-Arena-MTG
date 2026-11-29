@@ -358,3 +358,47 @@ async function endAttack() {
   game.data.CombatEnd.origins = origins
   await functions.repositionCards()
 }
+
+// ─────────────────────────────── Taxe de commandant (EDH) ───────────────────────────────
+// Un compteur par carte présente dans ma zone Commander au début de la partie (1, ou 2 avec un partenaire).
+// Chaque sortie de la carte de la zone Commander ajoute 1 au compteur (nombre de fois où la taxe {2} s'applique).
+
+/** Clé stable d'une carte de commandant : l'id de la carte dans la liste des cartes, sinon l'id d'instance */
+function commanderKey(card) {
+  return functions.getCardData(card)?.id ?? card?.id
+}
+
+/** onPlayersReady de CommanderTax : crée un compteur par carte de ma zone Commander, sans écraser une partie en cours */
+function initCommanderTax() {
+  if ((game.data.CommanderTax.entries ?? []).length > 0) return
+  const commanders = (cards?.Commander ?? []).filter(card => String(card?.owner) === String(game.playerId))
+  game.data.CommanderTax.entries = commanders.map(card => ({
+    key: commanderKey(card),
+    name: functions.getCardData(card)?.name ?? "",
+    casts: 0,
+  }))
+  combatLog("initCommanderTax:", game.data.CommanderTax.entries.map(e => e.name).join(", ") || "no commander")
+}
+
+/** onCardsLeave de Commander : ajoute 1 au compteur de chacune de mes cartes de commandant qui quitte la zone */
+function commanderLeft(transitionCards) {
+  const entries = [...(game.data.CommanderTax.entries ?? [])]
+  let changed = false
+  for (const card of transitionCards ?? []) {
+    if (String(card?.owner) !== String(game.playerId)) continue
+    const entry = entries.find(e => e.key === commanderKey(card))
+    if (!entry) continue
+    entry.casts = (entry.casts ?? 0) + 1
+    changed = true
+    combatLog("commanderLeft:", entry.name, "-> tax", entry.casts)
+  }
+  if (changed) game.data.CommanderTax.entries = entries
+}
+
+/** Modification manuelle d'un compteur de taxe */
+function setCommanderTax(key, value, delta) {
+  const entries = (game.data.CommanderTax.entries ?? []).map(e => (e.key === key ? { ...e, casts: Number(value) || 0 } : e))
+  game.data.CommanderTax.entries = entries
+  const entry = entries.find(e => e.key === key)
+  functions.chatLog(`${entry?.name || "Commander"} tax is now at ${value} (${delta > 0 ? "+" + delta : delta})`)
+}

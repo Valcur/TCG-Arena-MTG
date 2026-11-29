@@ -300,9 +300,9 @@ function combatOnOpponent(opponentGame) {
 }
 
 /**
- * onCardsEnter des sections d'attaque : retient la section d'où vient chacune de mes cartes.
- * Une carte qui passe d'une section d'attaque à une autre garde la section d'origine déjà enregistrée.
- * transitionCards contient les cartes telles qu'elles étaient avant d'entrer (donc avec leur section de départ).
+ * onCardsEnter des sections d'attaque : retient la section et la position d'où vient chacune de mes cartes
+ * (card.position, telle qu'elle était avant d'entrer). Une carte qui passe d'une section d'attaque à une autre garde
+ * l'origine déjà enregistrée.
  */
 function rememberOrigin(attackSection, transitionCards) {
   const mine = (transitionCards ?? []).filter(card => card?.owner === game.playerId)
@@ -310,28 +310,32 @@ function rememberOrigin(attackSection, transitionCards) {
   const origins = { ...(game.data.CombatOrigins.cards ?? {}) }
   let changed = false
   for (const card of mine) {
-    const from = card.section
+    const from = card.position?.section
     if (!combatIsSet(from)) {
       combatLog("rememberOrigin: no source section for card", card.id, "entering", attackSection)
       continue
     }
     if (ATTACK_SECTIONS.includes(from)) continue
-    origins[card.id] = from
+    origins[card.id] = { section: from, index: card.position?.index ?? Number.MAX_SAFE_INTEGER }
     changed = true
   }
   if (changed) game.data.CombatOrigins.cards = origins
 }
 
-/** Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent */
+/**
+ * Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent.
+ * Dans chaque section de destination, les cartes sont renvoyées dans l'ordre de leur position d'origine.
+ */
 async function endAttack() {
   const origins = { ...(game.data.CombatOrigins.cards ?? {}) }
   const byDestination = {}
   for (const section of ATTACK_SECTIONS) {
     for (const card of cards?.[section] ?? []) {
       if (card?.owner !== game.playerId) continue
-      const destination = origins[card.id] ?? DEFAULT_ORIGIN_SECTION
+      const origin = origins[card.id]
+      const destination = origin?.section ?? DEFAULT_ORIGIN_SECTION
       if (!byDestination[destination]) byDestination[destination] = []
-      byDestination[destination].push(card)
+      byDestination[destination].push({ card, index: origin?.index ?? Number.MAX_SAFE_INTEGER })
       delete origins[card.id]
     }
   }
@@ -342,8 +346,9 @@ async function endAttack() {
     return
   }
   for (const destination of destinations) {
-    combatLog("endAttack:", byDestination[destination].length, "card(s) back to", destination)
-    await functions.moveCards(byDestination[destination], destination)
+    const ordered = byDestination[destination].sort((a, b) => a.index - b.index).map(entry => entry.card)
+    combatLog("endAttack:", ordered.length, "card(s) back to", destination)
+    await functions.moveCards(ordered, destination)
   }
   game.data.CombatOrigins.cards = origins
   await functions.repositionCards()

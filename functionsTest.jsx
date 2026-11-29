@@ -299,32 +299,46 @@ function combatOnOpponent(opponentGame) {
   refreshLanes()
 }
 
+/** Réglage propre à chaque joueur : engager mes cartes quand elles entrent dans une section d'attaque (activé par défaut) */
+function isAutoTapOn() {
+  return game.data.CombatEnd.autoTap !== false
+}
+
+/** Bouton au-dessus de End attack : active ou désactive l'engagement automatique des attaquants */
+function toggleAutoTap() {
+  game.data.CombatEnd.autoTap = !isAutoTapOn()
+  combatLog("toggleAutoTap:", game.data.CombatEnd.autoTap)
+}
+
 /**
- * onCardsEnter des sections d'attaque : retient la section d'où vient chacune de mes cartes (card.position.section,
- * telle qu'elle était avant d'entrer), dans CombatEnd.origins. Une carte qui passe d'une section d'attaque à une autre
- * garde l'origine déjà enregistrée.
+ * onCardsEnter des sections d'attaque, pour mes cartes :
+ * - retient la section d'où vient chaque carte (card.position.section, telle qu'elle était avant d'entrer), dans
+ *   CombatEnd.origins ; une carte qui passe d'une section d'attaque à une autre garde l'origine déjà enregistrée ;
+ * - si l'engagement automatique est activé, engage les cartes arrivées depuis une autre section que l'attaque.
  */
-function rememberOrigin(attackSection, transitionCards) {
-  const entered = transitionCards ?? []
-  combatLog("rememberOrigin:", attackSection, entered.map(card => ({ id: card?.id, owner: card?.owner, position: card?.position })))
-  const mine = entered.filter(card => String(card?.owner) === String(game.playerId))
+async function rememberOrigin(attackSection, transitionCards) {
+  const mine = (transitionCards ?? []).filter(card => String(card?.owner) === String(game.playerId))
   if (mine.length === 0) return
 
   const origins = { ...(game.data.CombatEnd.origins ?? {}) }
+  const toTap = []
   let changed = false
   for (const card of mine) {
     const from = card.position?.section
     if (!combatIsSet(from)) {
-      combatLog("rememberOrigin: no source section for card", card.id)
+      combatLog("rememberOrigin: no source section for card", card.id, "entering", attackSection)
       continue
     }
     if (ATTACK_SECTIONS.includes(from)) continue
     origins[card.id] = { section: from }
     changed = true
+    if (!card.isTapped) toTap.push(card)
   }
-  if (changed) {
-    game.data.CombatEnd.origins = origins
-    combatLog("rememberOrigin: origins", origins)
+  if (changed) game.data.CombatEnd.origins = origins
+
+  if (isAutoTapOn() && toTap.length > 0) {
+    combatLog("rememberOrigin: tapping", toTap.length, "attacker(s)")
+    await functions.updateCards(toTap, { isTapped: true })
   }
 }
 

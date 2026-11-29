@@ -179,7 +179,10 @@ function combatSync() {
   if (combatIsSet(position) && seat.position !== position) seat.position = position
   if (game.pseudo && seat.pseudo !== game.pseudo) seat.pseudo = game.pseudo
   const active = !!game.turn?.isMyTurn
-  if (seat.active !== active) seat.active = active
+  if (seat.active !== active) {
+    seat.active = active
+    if (active) seat.activeSince = game.turn?.count ?? 0
+  }
 }
 
 /** Affiche autant de couloirs que de défenseurs possibles (joueurs - 1, au moins 1) */
@@ -196,7 +199,7 @@ function combatPlayers() {
   const players = { ...(game.data.CombatLanes.players ?? {}) }
   const me = game.data.CombatEnd
   if (combatIsSet(me.playerId) && combatIsSet(me.position)) {
-    players[me.playerId] = { position: me.position, pseudo: me.pseudo, active: !!me.active }
+    players[me.playerId] = { position: me.position, pseudo: me.pseudo, active: !!me.active, activeSince: me.activeSince ?? -1 }
   }
   return Object.entries(players)
     .map(([playerId, p]) => ({ playerId, ...p }))
@@ -204,13 +207,25 @@ function combatPlayers() {
 }
 
 /**
- * Recalcule les couloirs : les défenseurs sont tous les joueurs sauf le joueur actif, dans l'ordre de la table
- * à partir de celui-ci. Un couloir sans défenseur connu garde l'étiquette "Opponent N".
+ * Joueur actif : soi-même si c'est son tour ; sinon, parmi les adversaires marqués actifs, celui qui l'est devenu le plus
+ * récemment (le joueur précédent peut ne pas encore avoir publié la fin de son tour).
+ */
+function activePlayer(players) {
+  if (game.turn?.isMyTurn) return players.find(p => p.playerId === game.playerId)
+  const candidates = players.filter(p => p.active && p.playerId !== game.playerId)
+  candidates.sort((a, b) => (b.activeSince ?? -1) - (a.activeSince ?? -1))
+  return candidates[0] ?? null
+}
+
+/**
+ * Recalcule les couloirs : les défenseurs sont tous les joueurs sauf le joueur actif, dans l'ordre du tour à partir
+ * de celui-ci (le joueur qui joue juste après lui en premier). L'ordre est le même pour tous les clients, puisque les
+ * sections d'attaque sont communes. Un couloir sans défenseur connu garde l'étiquette "Opponent N".
  */
 function refreshLanes() {
   const players = combatPlayers()
   const total = Math.max(1, game.turn?.totalPlayers ?? players.length)
-  const active = players.find(p => p.active) ?? players.find(p => p.playerId === game.playerId)
+  const active = activePlayer(players)
 
   const defenders = active
     ? players
@@ -261,7 +276,12 @@ function combatOnOpponent(opponentGame) {
   }
 
   const players = { ...(game.data.CombatLanes.players ?? {}) }
-  const entry = { position: seat.position, pseudo: seat.pseudo || opponentGame?.pseudo || "", active: !!seat.active }
+  const entry = {
+    position: seat.position,
+    pseudo: seat.pseudo || opponentGame?.pseudo || "",
+    active: !!seat.active,
+    activeSince: seat.activeSince ?? -1,
+  }
   for (const [id, p] of Object.entries(players)) {
     if (id !== playerId && p?.position === entry.position) delete players[id]
   }
@@ -279,13 +299,27 @@ function combatOnOpponent(opponentGame) {
   refreshLanes()
 }
 
-/** onCardsLeave des sections du plateau : retient la section d'où part chacune de mes cartes */
-function rememberOrigin(section, transitionCards) {
+/**
+ * onCardsEnter des sections d'attaque : retient la section d'où vient chacune de mes cartes.
+ * Une carte qui passe d'une section d'attaque à une autre garde la section d'origine déjà enregistrée.
+ * transitionCards contient les cartes telles qu'elles étaient avant d'entrer (donc avec leur section de départ).
+ */
+function rememberOrigin(attackSection, transitionCards) {
   const mine = (transitionCards ?? []).filter(card => card?.owner === game.playerId)
   if (mine.length === 0) return
   const origins = { ...(game.data.CombatOrigins.cards ?? {}) }
-  for (const card of mine) origins[card.id] = section
-  game.data.CombatOrigins.cards = origins
+  let changed = false
+  for (const card of mine) {
+    const from = card.section
+    if (!combatIsSet(from)) {
+      combatLog("rememberOrigin: no source section for card", card.id, "entering", attackSection)
+      continue
+    }
+    if (ATTACK_SECTIONS.includes(from)) continue
+    origins[card.id] = from
+    changed = true
+  }
+  if (changed) game.data.CombatOrigins.cards = origins
 }
 
 /** Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent */

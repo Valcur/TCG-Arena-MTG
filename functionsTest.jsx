@@ -328,10 +328,29 @@ function rememberOrigin(attackSection, transitionCards) {
   }
 }
 
+/** Index d'arrivée des cartes sans index d'origine connu : après toutes les cartes de la section */
+const END_OF_SECTION_INDEX = 1e6
+
 /**
- * Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent, remet chacune
- * à son index d'origine (updateCards, par index croissant), puis replace les cartes.
- * La position envoyée à updateCards reprend tous les champs de card.position et ne remplace que section et index.
+ * Index où replacer chaque carte d'une même destination, triées par index d'origine croissant.
+ * Depuis le départ de ces cartes, celles restées dans la section ont été renumérotées : chaque carte partie avant
+ * une autre a décalé celle-ci d'un cran. On retire donc à l'index d'origine le nombre de cartes revenantes parties
+ * avant elle, puis 0.5 pour tomber juste avant la carte qui occupe maintenant cette place ; un petit décalage
+ * départage les cartes qui tombent sur la même valeur. repositionCards retrie ensuite les index.
+ */
+function returnIndexes(entries) {
+  let departedBefore = 0
+  return entries.map((entry, order) => {
+    if (!combatIsSet(entry.index)) return END_OF_SECTION_INDEX + order
+    const index = entry.index - departedBefore - 0.5 + order * 0.001
+    departedBefore++
+    return index
+  })
+}
+
+/**
+ * Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent, à leur place
+ * d'origine (updateCards de card.position, qui change aussi la section), puis replace les cartes.
  */
 async function endAttack() {
   const origins = { ...(game.data.CombatEnd.origins ?? {}) }
@@ -356,13 +375,12 @@ async function endAttack() {
 
   for (const destination of destinations) {
     const entries = byDestination[destination].sort((a, b) => (a.index ?? Infinity) - (b.index ?? Infinity))
+    const indexes = returnIndexes(entries)
     combatLog("endAttack:", entries.length, "card(s) back to", destination)
-    //await functions.moveCards(entries.map(entry => entry.card), destination)
-    for (const entry of entries) {
-      if (!combatIsSet(entry.index)) continue
-      const position = { ...(entry.card.position ?? {}), section: destination, index: entry.index }
-      combatLog("endAttack: updateCards", entry.card.id, "position", position)
-      await functions.updateCards([entry.card], { position })
+    for (let i = 0; i < entries.length; i++) {
+      const position = { ...(entries[i].card.position ?? {}), section: destination, index: indexes[i] }
+      combatLog("endAttack: updateCards", entries[i].card.id, "position", position)
+      await functions.updateCards([entries[i].card], { position })
     }
   }
 

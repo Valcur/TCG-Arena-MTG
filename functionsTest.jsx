@@ -399,7 +399,7 @@ function initCommanderTax() {
   combatLog("initCommanderTax:", game.data.CommanderTax.entries.map(e => e.name).join(", ") || "no commander")
 }
 
-/** onCardsLeave de Commander : ajoute 1 au compteur de chacune de mes cartes de commandant qui quitte la zone */
+/** onCardsLeave de Commander : ajoute 1 au compteur de chacune de mes cartes de commandant qui quitte la zone, et l'annonce */
 function commanderLeft(transitionCards) {
   const entries = [...(game.data.CommanderTax.entries ?? [])]
   let changed = false
@@ -410,6 +410,7 @@ function commanderLeft(transitionCards) {
     entry.casts = (entry.casts ?? 0) + 1
     changed = true
     combatLog("commanderLeft:", entry.name, "-> tax", entry.casts)
+    functions.chatLog(`Commander tax is now at ${entry.casts}`)
   }
   if (changed) game.data.CommanderTax.entries = entries
 }
@@ -419,4 +420,37 @@ function setCommanderTax(key, value) {
   const entries = (game.data.CommanderTax.entries ?? []).map(e => (e.key === key ? { ...e, casts: Number(value) || 0 } : e))
   game.data.CommanderTax.entries = entries
   functions.chatLog(`Commander tax is now at ${value}`)
+}
+
+// ─────────────────────────────── Marqueurs d'entrée sur le champ de bataille ───────────────────────────────
+// Les cartes générées portent face.front._enterCounters / face.back._enterCounters (loyauté, défense, lore, niveau…).
+
+/** Mes sections de champ de bataille (hors sections d'attaque) qui posent les marqueurs d'entrée */
+const BATTLEFIELD_SECTIONS = ["Creatures", "Other", "Mana", "Temporary"]
+
+/** Nombre de marqueurs d'entrée de la face visible d'une carte, ou undefined */
+function enterCountersOf(card) {
+  const face = functions.getCardData(card)?.face
+  const visible = card?.isFlipped ? face?.back : face?.front
+  return visible?._enterCounters
+}
+
+/**
+ * onCardsEnter de mes sections de champ de bataille : pose sur le 1er compteur de chacune de mes cartes le nombre de
+ * marqueurs avec lequel elle entre en jeu. Ignoré pour une carte qui vient déjà du champ de bataille (autre section du
+ * plateau ou section d'attaque), qui garde ses marqueurs.
+ */
+async function enterWithCounters(section, transitionCards) {
+  for (const card of transitionCards ?? []) {
+    if (String(card?.owner) !== String(game.playerId)) continue
+    const from = card.position?.section
+    if (BATTLEFIELD_SECTIONS.includes(from) || ATTACK_SECTIONS.includes(from)) continue
+
+    const value = enterCountersOf(card)
+    if (!combatIsSet(value)) continue
+
+    const counters = [{ value }, card.counters?.[1] ?? {}]
+    combatLog("enterWithCounters:", functions.getCardData(card)?.name?.en ?? card.id, "enters", section, "with", value)
+    await functions.updateCards([card], { counters })
+  }
 }

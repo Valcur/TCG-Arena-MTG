@@ -299,43 +299,56 @@ function combatOnOpponent(opponentGame) {
   refreshLanes()
 }
 
+/** transitionCards peut être un tableau ou un objet indexé : renvoie toujours un tableau de cartes */
+function toCardList(transitionCards) {
+  if (!transitionCards) return []
+  return Array.isArray(transitionCards) ? transitionCards : Object.values(transitionCards)
+}
+
 /**
- * onCardsEnter des sections d'attaque : retient la section et la position d'où vient chacune de mes cartes
- * (card.position, telle qu'elle était avant d'entrer). Une carte qui passe d'une section d'attaque à une autre garde
- * l'origine déjà enregistrée.
+ * onCardsEnter des sections d'attaque : retient la section et l'index d'où vient chacune de mes cartes
+ * (card.position, telle qu'elle était avant d'entrer), dans CombatEnd.origins. Une carte qui passe d'une section
+ * d'attaque à une autre garde l'origine déjà enregistrée.
  */
 function rememberOrigin(attackSection, transitionCards) {
-  const mine = (transitionCards ?? []).filter(card => card?.owner === game.playerId)
+  const entered = toCardList(transitionCards)
+  combatLog("rememberOrigin:", attackSection, entered.map(card => ({ id: card?.id, owner: card?.owner, position: card?.position })))
+  const mine = entered.filter(card => String(card?.owner) === String(game.playerId))
   if (mine.length === 0) return
-  const origins = { ...(game.data.CombatOrigins.cards ?? {}) }
+
+  const origins = { ...(game.data.CombatEnd.origins ?? {}) }
   let changed = false
   for (const card of mine) {
     const from = card.position?.section
     if (!combatIsSet(from)) {
-      combatLog("rememberOrigin: no source section for card", card.id, "entering", attackSection)
+      combatLog("rememberOrigin: no source section for card", card.id)
       continue
     }
     if (ATTACK_SECTIONS.includes(from)) continue
-    origins[card.id] = { section: from, index: card.position?.index ?? Number.MAX_SAFE_INTEGER }
+    origins[card.id] = { section: from, index: card.position?.index ?? null }
     changed = true
   }
-  if (changed) game.data.CombatOrigins.cards = origins
+  if (changed) {
+    game.data.CombatEnd.origins = origins
+    combatLog("rememberOrigin: origins", origins)
+  }
 }
 
 /**
- * Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent.
- * Dans chaque section de destination, les cartes sont renvoyées dans l'ordre de leur position d'origine.
+ * Bouton End attack : renvoie mes cartes des sections d'attaque vers la section d'où elles viennent, remet chacune
+ * à son index d'origine (updateCards, par index croissant), puis replace les cartes.
  */
 async function endAttack() {
-  const origins = { ...(game.data.CombatOrigins.cards ?? {}) }
+  const origins = { ...(game.data.CombatEnd.origins ?? {}) }
   const byDestination = {}
   for (const section of ATTACK_SECTIONS) {
     for (const card of cards?.[section] ?? []) {
-      if (card?.owner !== game.playerId) continue
+      if (String(card?.owner) !== String(game.playerId)) continue
       const origin = origins[card.id]
+      if (!origin) combatLog("endAttack: no origin recorded for card", card.id, "-> " + DEFAULT_ORIGIN_SECTION)
       const destination = origin?.section ?? DEFAULT_ORIGIN_SECTION
       if (!byDestination[destination]) byDestination[destination] = []
-      byDestination[destination].push({ card, index: origin?.index ?? Number.MAX_SAFE_INTEGER })
+      byDestination[destination].push({ card, index: origin?.index ?? null })
       delete origins[card.id]
     }
   }
@@ -345,11 +358,17 @@ async function endAttack() {
     combatLog("endAttack: no attacking card of mine")
     return
   }
+
   for (const destination of destinations) {
-    const ordered = byDestination[destination].sort((a, b) => a.index - b.index).map(entry => entry.card)
-    combatLog("endAttack:", ordered.length, "card(s) back to", destination)
-    await functions.moveCards(ordered, destination)
+    const entries = byDestination[destination].sort((a, b) => (a.index ?? Infinity) - (b.index ?? Infinity))
+    combatLog("endAttack:", entries.length, "card(s) back to", destination)
+    await functions.moveCards(entries.map(entry => entry.card), destination)
+    for (const entry of entries) {
+      if (!combatIsSet(entry.index)) continue
+      await functions.updateCards([entry.card], { position: { section: destination, index: entry.index } })
+    }
   }
-  game.data.CombatOrigins.cards = origins
+
+  game.data.CombatEnd.origins = origins
   await functions.repositionCards()
 }

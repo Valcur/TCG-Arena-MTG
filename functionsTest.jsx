@@ -357,7 +357,7 @@ async function endAttack() {
   for (const destination of destinations) {
     const entries = byDestination[destination].sort((a, b) => (a.index ?? Infinity) - (b.index ?? Infinity))
     combatLog("endAttack:", entries.length, "card(s) back to", destination)
-    await functions.moveCards(entries.map(entry => entry.card), destination)
+    //await functions.moveCards(entries.map(entry => entry.card), destination)
     for (const entry of entries) {
       if (!combatIsSet(entry.index)) continue
       const position = { ...(entry.card.position ?? {}), section: destination, index: entry.index }

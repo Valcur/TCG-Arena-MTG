@@ -326,6 +326,37 @@ function stripXCost(costStr) {
     return costStr.replace(/\{X\}/gi, '');
 }
 
+// --- Marqueurs posés à l'entrée sur le champ de bataille (_enterCounters sur la face) ---
+// Planeswalker : loyauté de départ ("X" ou non numérique -> 0). Bataille : défense de départ.
+// Saga : 1 marqueur lore. Class : 1 marqueur de niveau. Level up et Station : 0, pour que le marqueur
+// existe dès l'entrée. Les autres cartes n'ont pas le champ.
+
+function toCounterValue(value) {
+    const n = parseInt(value, 10);
+    return Number.isFinite(n) ? n : 0;
+}
+
+// face : objet de card_faces[i], ou la carte elle-même pour une carte à une seule face.
+// keywords : mots-clés de la carte (Scryfall ne les donne qu'au niveau de la carte).
+function getEnterCounters(face, keywords) {
+    if (!face) return undefined;
+    if (face.loyalty !== undefined && face.loyalty !== null) return toCounterValue(face.loyalty);
+    if (face.defense !== undefined && face.defense !== null) return toCounterValue(face.defense);
+
+    const typeLine = face.type_line || '';
+    const subtypes = typeLine.includes('—') ? typeLine.split('—')[1] : '';
+    if (/\bSaga\b/.test(subtypes)) return 1;
+    if (/\bClass\b/.test(subtypes)) return 1;
+
+    const oracleText = face.oracle_text || '';
+    const hasKeyword = (name) => new RegExp(`^${name}\\b`, 'mi').test(oracleText)
+        || (!face.oracle_text && (keywords || []).some((k) => k.toLowerCase() === name.toLowerCase()));
+    if (hasKeyword('Level up')) return 0;
+    if (hasKeyword('Station')) return 0;
+
+    return undefined;
+}
+
 function buildFaceEn(c, image) {
     let front, back;
 
@@ -348,6 +379,8 @@ function buildFaceEn(c, image) {
             isHorizontal: typeFront == "Battle",
             image: { en: image.front }
         };
+        const frontCounters = getEnterCounters({ type_line: typeLineFront, ...faceFront }, c.keywords);
+        if (frontCounters !== undefined) front._enterCounters = frontCounters;
 
         if (faceBack && image.back) {
             const typeLineBack = faceBack.type_line || globalSplitType[1] || typeLineFront;
@@ -359,6 +392,8 @@ function buildFaceEn(c, image) {
                 isHorizontal: typeBack == "Battle",
                 image: { en: image.back }
             };
+            const backCounters = getEnterCounters({ type_line: typeLineBack, ...faceBack }, c.keywords);
+            if (backCounters !== undefined) back._enterCounters = backCounters;
         }
 
         if (c.layout == "split" || c.layout == "adventure") {
@@ -384,6 +419,8 @@ function buildFaceEn(c, image) {
             isHorizontal: c.layout == "split" || type == "Battle",
             image: { en: image.front }
         };
+        const frontCounters = getEnterCounters({ ...c, type_line: typeLine }, c.keywords);
+        if (frontCounters !== undefined) front._enterCounters = frontCounters;
 
         if (producesMana(c)) {
             const frontMana = extractManaAbilities(c.oracle_text);
@@ -480,6 +517,9 @@ function buildCardObject(c, image, colors, type, allCards) {
     formats.forEach(f => {
         newCard._legal[f.code] = c.legalities[f.title] === "legal";
     });
+
+    // Rareté Scryfall (common, uncommon, rare, mythic, special, bonus), avec une majuscule
+    if (c.rarity) newCard.Rarity = c.rarity.charAt(0).toUpperCase() + c.rarity.slice(1);
 
     if (c.power) newCard.power = getPowerToughness(c.power);
     if (c.toughness) newCard.toughness = getPowerToughness(c.toughness);

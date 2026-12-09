@@ -895,6 +895,7 @@
             "height": 10,
             "alignment": "CENTER",
             "isHorizontalAllowed": true,
+            "displayedTitle": "Attackers",
             "events": {
               "onCardsEnter": "await rememberOrigin('Attack1', transitionCards)"
             }
@@ -904,6 +905,7 @@
             "height": 10,
             "alignment": "CENTER",
             "isHorizontalAllowed": true,
+            "displayedTitle": "Attackers",
             "events": {
               "onCardsEnter": "await rememberOrigin('Attack2', transitionCards)"
             }
@@ -913,6 +915,7 @@
             "height": 10,
             "alignment": "CENTER",
             "isHorizontalAllowed": true,
+            "displayedTitle": "Attackers",
             "events": {
               "onCardsEnter": "await rememberOrigin('Attack3', transitionCards)"
             }
@@ -922,6 +925,7 @@
             "height": 10,
             "alignment": "CENTER",
             "isHorizontalAllowed": true,
+            "displayedTitle": "Attackers",
             "events": {
               "onCardsEnter": "await rememberOrigin('Attack4', transitionCards)"
             }

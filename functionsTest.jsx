@@ -211,8 +211,8 @@ function combatPlayers() {
  * récemment (le joueur précédent peut ne pas encore avoir publié la fin de son tour).
  */
 function activePlayer(players) {
-  if (game.turn?.isMyTurn) return players.find(p => p.playerId === game.playerId)
-  const candidates = players.filter(p => p.active && p.playerId !== game.playerId)
+  if (game.turn?.isMyTurn) return players.find(p => String(p.playerId) === String(game.playerId))
+  const candidates = players.filter(p => p.active && String(p.playerId) !== String(game.playerId))
   candidates.sort((a, b) => (b.activeSince ?? -1) - (a.activeSince ?? -1))
   return candidates[0] ?? null
 }
@@ -237,7 +237,7 @@ function refreshLanes() {
     const defender = defenders[i]
     return {
       pseudo: defender ? (defender.pseudo || `Player ${defender.position + 1}`) : `Opponent ${i + 1}`,
-      isMe: !!defender && defender.playerId === game.playerId,
+      isMe: !!defender && String(defender.playerId) === String(game.playerId),
     }
   })
 
@@ -247,11 +247,29 @@ function refreshLanes() {
   }
 }
 
+/** Nombre d'adversaires dont le siège (position) est connu */
+function knownOpponentCount() {
+  return combatPlayers().filter(p => String(p.playerId) !== String(game.playerId)).length
+}
+
+/**
+ * S'il manque le siège d'au moins un adversaire, incrémente CombatEnd.seatRequest : chaque adversaire qui voit une
+ * nouvelle valeur y répond une fois en renvoyant son propre siège (voir combatOnOpponent).
+ */
+function requestMissingSeats() {
+  const expected = Math.max(0, (game.turn?.totalPlayers ?? 1) - 1)
+  const known = knownOpponentCount()
+  if (known >= expected) return
+  game.data.CombatEnd.seatRequest = (game.data.CombatEnd.seatRequest ?? 0) + 1
+  combatLog("requestMissingSeats:", known, "/", expected, "opponent seat(s) known -> request", game.data.CombatEnd.seatRequest)
+}
+
 /** onPlayersReady de CombatEnd */
 async function combatInit() {
   combatSync()
   await toggleAttackLanes()
   refreshLanes()
+  requestMissingSeats()
 }
 
 /** onNewTurn de CombatEnd : le joueur actif change, et un joueur a pu rejoindre ou quitter la partie */
@@ -259,28 +277,52 @@ async function combatNewTurn() {
   combatSync()
   await toggleAttackLanes()
   refreshLanes()
+  requestMissingSeats()
 }
 
 /**
  * onOpponentUpdate de CombatEnd : enregistre le siège de l'adversaire puis recalcule les couloirs.
- * À la première réception d'un joueur, son id est ajouté à CombatEnd.knownPlayers : cette modification renvoie notre
- * propre siège à tous (ce joueur a pu le manquer). Elle n'a lieu qu'une fois par joueur, sans boucle.
+ * Deux cas renvoient notre propre siège à tous, chacun une seule fois, sans boucle :
+ * - première réception d'un joueur : son id est ajouté à CombatEnd.knownPlayers (ce joueur a pu manquer notre siège),
+ *   même si sa position n'est pas encore connue ;
+ * - nouvelle demande de siège de sa part (seatRequest) : elle est notée dans CombatEnd.answeredRequests.
+ * La position et le pseudo viennent du siège publié, sinon de opponentGame.turn.orderPosition et opponentGame.pseudo.
  */
 function combatOnOpponent(opponentGame) {
   const seat = opponentGame?.data?.CombatEnd
-  const playerId = seat?.playerId ?? opponentGame?.playerId
+  const rawId = seat?.playerId ?? opponentGame?.playerId
   combatSync()
-  if (!combatIsSet(playerId) || !combatIsSet(seat?.position)) {
-    combatLog("combatOnOpponent: seat unknown yet", seat)
+  if (!combatIsSet(rawId)) {
+    combatLog("combatOnOpponent: player unknown yet", seat)
+    return
+  }
+  const playerId = String(rawId)
+
+  const known = game.data.CombatEnd.knownPlayers ?? []
+  if (!known.includes(playerId)) {
+    game.data.CombatEnd.knownPlayers = [...known, playerId]
+    combatLog("combatOnOpponent: new player", playerId, "-> my seat is sent again")
+  }
+
+  const request = seat?.seatRequest ?? 0
+  const answered = game.data.CombatEnd.answeredRequests ?? {}
+  if (request > (answered[playerId] ?? 0)) {
+    game.data.CombatEnd.answeredRequests = { ...answered, [playerId]: request }
+    combatLog("combatOnOpponent: seat request", request, "from", playerId, "-> my seat is sent again")
+  }
+
+  const position = seat?.position ?? opponentGame?.turn?.orderPosition
+  if (!combatIsSet(position)) {
+    combatLog("combatOnOpponent: position unknown yet for", playerId)
     return
   }
 
   const players = { ...(game.data.CombatLanes.players ?? {}) }
   const entry = {
-    position: seat.position,
-    pseudo: seat.pseudo || opponentGame?.pseudo || "",
-    active: !!seat.active,
-    activeSince: seat.activeSince ?? -1,
+    position,
+    pseudo: seat?.pseudo || opponentGame?.pseudo || "",
+    active: seat ? !!seat.active : !!opponentGame?.turn?.isMyTurn,
+    activeSince: seat?.activeSince ?? -1,
   }
   for (const [id, p] of Object.entries(players)) {
     if (id !== playerId && p?.position === entry.position) delete players[id]
@@ -288,12 +330,6 @@ function combatOnOpponent(opponentGame) {
   if (JSON.stringify(players[playerId]) !== JSON.stringify(entry)) {
     players[playerId] = entry
     game.data.CombatLanes.players = players
-  }
-
-  const known = game.data.CombatEnd.knownPlayers ?? []
-  if (!known.includes(playerId)) {
-    game.data.CombatEnd.knownPlayers = [...known, playerId]
-    combatLog("combatOnOpponent: new player", playerId, "-> my seat is sent again")
   }
 
   refreshLanes()

@@ -69,6 +69,7 @@ async function revealRole() {
   const myCard = cards?.Identity[0]
   await functions.updateCards([myCard], { hiddenTo: { "status": "no" } })
   await functions.createCardEffect(myCard)
+  await functions.repositionCards()
 }
 
 
@@ -446,6 +447,7 @@ function enterCountersOf(card) {
  * plateau ou section d'attaque), qui garde ses marqueurs.
  */
 async function enterWithCounters(section, transitionCards) {
+  let updated = false
   for (const card of transitionCards ?? []) {
     if (String(card?.owner) !== String(game.playerId)) continue
     const from = card.position?.section
@@ -456,6 +458,7 @@ async function enterWithCounters(section, transitionCards) {
 
     const counters = [{ value }, card.counters?.[1] ?? {}]
     await functions.updateCards([card], { counters })
-    await functions.repositionCards()
+    updated = true
   }
+  if (updated) await functions.repositionCards()
 }

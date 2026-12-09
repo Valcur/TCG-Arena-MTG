@@ -22,7 +22,6 @@ function getRolesForPlayerCount(count) {
 }
 
 async function iniRoles() {
-  console.log(game)
   if (!game.isHost) return
   const totalPlayers = game.turn.totalPlayers;
   const roles = shuffleArray(getRolesForPlayerCount(totalPlayers));
@@ -40,6 +39,7 @@ async function iniRoles() {
     playerRoleCards.push({ id, type });
   }
 
+    console.log("YO", playerRoleCards, totalPlayers)
   game.data.IdentityManager.playerRoleCards = playerRoleCards;
 }
 

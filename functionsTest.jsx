@@ -341,6 +341,7 @@ async function rememberOrigin(attackSection, transitionCards) {
   if (isAutoTapOn() && toTap.length > 0) {
     combatLog("rememberOrigin: tapping", toTap.length, "attacker(s)")
     await functions.updateCards(toTap, { isTapped: true })
+    await functions.repositionCards()
   }
 }
 
@@ -473,5 +474,6 @@ async function enterWithCounters(section, transitionCards) {
     const counters = [{ value }, card.counters?.[1] ?? {}]
     combatLog("enterWithCounters:", functions.getCardData(card)?.name?.en ?? card.id, "enters", section, "with", value)
     await functions.updateCards([card], { counters })
+    await functions.repositionCards()
   }
 }

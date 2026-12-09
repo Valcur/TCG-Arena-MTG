@@ -325,13 +325,15 @@ async function rememberOrigin(attackSection, transitionCards) {
   let changed = false
   for (const card of mine) {
     const from = card.position?.section
-    if (!combatIsSet(from)) {
-      combatLog("rememberOrigin: no source section for card", card.id, "entering", attackSection)
-      continue
-    }
     if (ATTACK_SECTIONS.includes(from)) continue
-    origins[card.id] = { section: from }
-    changed = true
+
+    if (BATTLEFIELD_SECTIONS.includes(from)) {
+      origins[card.id] = { section: from }
+      changed = true
+    } else {
+      combatLog("rememberOrigin: origin", from, "is not a battlefield section for card", card.id, "entering", attackSection)
+    }
+
     if (!card.isTapped) toTap.push(card)
   }
   if (changed) game.data.CombatEnd.origins = origins

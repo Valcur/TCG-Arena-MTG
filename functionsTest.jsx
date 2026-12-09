@@ -39,7 +39,6 @@ async function iniRoles() {
     playerRoleCards.push({ id, type });
   }
 
-    console.log("YO", playerRoleCards, totalPlayers)
   game.data.IdentityManager.playerRoleCards = playerRoleCards;
 }
 
@@ -55,11 +54,19 @@ async function createRoleCard() {
   await functions.repositionCards()
 }
 
+/**
+ * Crée ma carte de rôle dès que les joueurs sont prêts et que la répartition existe.
+ * Si la répartition est vide (onStart non rejoué, ou valeur écrasée), l'hôte la refait : son écriture déclenche
+ * l'onUpdate d'IdentityManager, qui rappelle cette fonction chez tous les joueurs.
+ */
 async function tryCreateRoleCard() {
   if (game.data.MyIdentity?.hasRoleBeenCreated) return
   if (!game.data.MyIdentity?.playersReady) return
   const roleCards = game.data.IdentityManager?.playerRoleCards
-  if (!roleCards || roleCards.length === 0) return
+  if (!roleCards || roleCards.length === 0) {
+    if (game.isHost) await iniRoles()
+    return
+  }
 
   await createRoleCard()
   game.data.MyIdentity.hasRoleBeenCreated = true

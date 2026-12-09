@@ -69,7 +69,6 @@ async function revealRole() {
   const myCard = cards?.Identity[0]
   await functions.updateCards([myCard], { hiddenTo: { "status": "no" } })
   await functions.createCardEffect(myCard)
-  await functions.repositionCards()
 }
 
 

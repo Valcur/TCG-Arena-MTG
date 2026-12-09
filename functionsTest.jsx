@@ -153,19 +153,15 @@ const treacheryCards = {
   ]
 }
 // ─────────────────────────────── Combat (EDH) ───────────────────────────────
-// Zone partagée : une section d'attaque par défenseur (Attack1..3), dans l'ordre de la table à partir du joueur actif.
+// Zone partagée : une section d'attaque par défenseur (Attack1..4), dans l'ordre de la table à partir du joueur actif.
 // Chaque joueur publie son siège (id, position, pseudo, joueur actif) dans son bloc CombatEnd ; chaque client calcule
 // ensuite lui-même les étiquettes des couloirs (CombatLanes.lanes) et celui où il est le défenseur (isMe).
 
-const ATTACK_SECTIONS = ["Attack1", "Attack2", "Attack3"]
-/** Clé des nœuds optionnels du layout pour les couloirs 2 et 3 (le couloir 1 est toujours affiché) */
-const OPTIONAL_LANE_KEYS = { 2: "Attack lane 2", 3: "Attack lane 3" }
+const ATTACK_SECTIONS = ["Attack1", "Attack2", "Attack3", "Attack4"]
+/** Clé des nœuds optionnels du layout pour les couloirs 2 à 4 (le couloir 1 est toujours affiché) */
+const OPTIONAL_LANE_KEYS = { 2: "Attackers 2", 3: "Attackers 3", 4: "Attackers 4" }
 /** Section où revient une carte attaquante dont la section d'origine n'a pas été enregistrée */
 const DEFAULT_ORIGIN_SECTION = "Creatures"
-
-function combatLog(...args) {
-  console.log("[Combat]", ...args)
-}
 
 function combatIsSet(value) {
   return value !== null && value !== undefined
@@ -191,7 +187,6 @@ async function toggleAttackLanes() {
   for (const [lane, key] of Object.entries(OPTIONAL_LANE_KEYS)) {
     await functions.toggleOptionalSection(key, defenders >= Number(lane))
   }
-  combatLog("toggleAttackLanes:", defenders, "defender(s)")
 }
 
 /** Tous les joueurs connus (soi compris) avec une position */
@@ -211,8 +206,8 @@ function combatPlayers() {
  * récemment (le joueur précédent peut ne pas encore avoir publié la fin de son tour).
  */
 function activePlayer(players) {
-  if (game.turn?.isMyTurn) return players.find(p => String(p.playerId) === String(game.playerId))
-  const candidates = players.filter(p => p.active && String(p.playerId) !== String(game.playerId))
+  if (game.turn?.isMyTurn) return players.find(p => p.playerId === game.playerId)
+  const candidates = players.filter(p => p.active && p.playerId !== game.playerId)
   candidates.sort((a, b) => (b.activeSince ?? -1) - (a.activeSince ?? -1))
   return candidates[0] ?? null
 }
@@ -237,31 +232,13 @@ function refreshLanes() {
     const defender = defenders[i]
     return {
       pseudo: defender ? (defender.pseudo || `Player ${defender.position + 1}`) : `Opponent ${i + 1}`,
-      isMe: !!defender && String(defender.playerId) === String(game.playerId),
+      isMe: !!defender && defender.playerId === game.playerId,
     }
   })
 
   if (JSON.stringify(lanes) !== JSON.stringify(game.data.CombatLanes.lanes)) {
     game.data.CombatLanes.lanes = lanes
-    combatLog("refreshLanes: active", active?.pseudo ?? active?.playerId, "/ lanes", lanes.map(l => l.pseudo + (l.isMe ? " (me)" : "")).join(", "))
   }
-}
-
-/** Nombre d'adversaires dont le siège (position) est connu */
-function knownOpponentCount() {
-  return combatPlayers().filter(p => String(p.playerId) !== String(game.playerId)).length
-}
-
-/**
- * S'il manque le siège d'au moins un adversaire, incrémente CombatEnd.seatRequest : chaque adversaire qui voit une
- * nouvelle valeur y répond une fois en renvoyant son propre siège (voir combatOnOpponent).
- */
-function requestMissingSeats() {
-  const expected = Math.max(0, (game.turn?.totalPlayers ?? 1) - 1)
-  const known = knownOpponentCount()
-  if (known >= expected) return
-  game.data.CombatEnd.seatRequest = (game.data.CombatEnd.seatRequest ?? 0) + 1
-  combatLog("requestMissingSeats:", known, "/", expected, "opponent seat(s) known -> request", game.data.CombatEnd.seatRequest)
 }
 
 /** onPlayersReady de CombatEnd */
@@ -269,7 +246,6 @@ async function combatInit() {
   combatSync()
   await toggleAttackLanes()
   refreshLanes()
-  requestMissingSeats()
 }
 
 /** onNewTurn de CombatEnd : le joueur actif change, et un joueur a pu rejoindre ou quitter la partie */
@@ -277,52 +253,27 @@ async function combatNewTurn() {
   combatSync()
   await toggleAttackLanes()
   refreshLanes()
-  requestMissingSeats()
 }
 
 /**
  * onOpponentUpdate de CombatEnd : enregistre le siège de l'adversaire puis recalcule les couloirs.
- * Deux cas renvoient notre propre siège à tous, chacun une seule fois, sans boucle :
- * - première réception d'un joueur : son id est ajouté à CombatEnd.knownPlayers (ce joueur a pu manquer notre siège),
- *   même si sa position n'est pas encore connue ;
- * - nouvelle demande de siège de sa part (seatRequest) : elle est notée dans CombatEnd.answeredRequests.
- * La position et le pseudo viennent du siège publié, sinon de opponentGame.turn.orderPosition et opponentGame.pseudo.
+ * À la première réception d'un joueur, son id est ajouté à CombatEnd.knownPlayers : cette modification renvoie notre
+ * propre siège à tous (ce joueur a pu le manquer). Elle n'a lieu qu'une fois par joueur, sans boucle.
  */
 function combatOnOpponent(opponentGame) {
   const seat = opponentGame?.data?.CombatEnd
-  const rawId = seat?.playerId ?? opponentGame?.playerId
+  const playerId = seat?.playerId ?? opponentGame?.playerId
   combatSync()
-  if (!combatIsSet(rawId)) {
-    combatLog("combatOnOpponent: player unknown yet", seat)
-    return
-  }
-  const playerId = String(rawId)
-
-  const known = game.data.CombatEnd.knownPlayers ?? []
-  if (!known.includes(playerId)) {
-    game.data.CombatEnd.knownPlayers = [...known, playerId]
-    combatLog("combatOnOpponent: new player", playerId, "-> my seat is sent again")
-  }
-
-  const request = seat?.seatRequest ?? 0
-  const answered = game.data.CombatEnd.answeredRequests ?? {}
-  if (request > (answered[playerId] ?? 0)) {
-    game.data.CombatEnd.answeredRequests = { ...answered, [playerId]: request }
-    combatLog("combatOnOpponent: seat request", request, "from", playerId, "-> my seat is sent again")
-  }
-
-  const position = seat?.position ?? opponentGame?.turn?.orderPosition
-  if (!combatIsSet(position)) {
-    combatLog("combatOnOpponent: position unknown yet for", playerId)
+  if (!combatIsSet(playerId) || !combatIsSet(seat?.position)) {
     return
   }
 
   const players = { ...(game.data.CombatLanes.players ?? {}) }
   const entry = {
-    position,
-    pseudo: seat?.pseudo || opponentGame?.pseudo || "",
-    active: seat ? !!seat.active : !!opponentGame?.turn?.isMyTurn,
-    activeSince: seat?.activeSince ?? -1,
+    position: seat.position,
+    pseudo: seat.pseudo || opponentGame?.pseudo || "",
+    active: !!seat.active,
+    activeSince: seat.activeSince ?? -1,
   }
   for (const [id, p] of Object.entries(players)) {
     if (id !== playerId && p?.position === entry.position) delete players[id]
@@ -330,6 +281,11 @@ function combatOnOpponent(opponentGame) {
   if (JSON.stringify(players[playerId]) !== JSON.stringify(entry)) {
     players[playerId] = entry
     game.data.CombatLanes.players = players
+  }
+
+  const known = game.data.CombatEnd.knownPlayers ?? []
+  if (!known.includes(playerId)) {
+    game.data.CombatEnd.knownPlayers = [...known, playerId]
   }
 
   refreshLanes()
@@ -343,7 +299,6 @@ function isAutoTapOn() {
 /** Bouton au-dessus de End attack : active ou désactive l'engagement automatique des attaquants */
 function toggleAutoTap() {
   game.data.CombatEnd.autoTap = !isAutoTapOn()
-  combatLog("toggleAutoTap:", game.data.CombatEnd.autoTap)
 }
 
 /**
@@ -366,8 +321,6 @@ async function rememberOrigin(attackSection, transitionCards) {
     if (BATTLEFIELD_SECTIONS.includes(from)) {
       origins[card.id] = { section: from }
       changed = true
-    } else {
-      combatLog("rememberOrigin: origin", from, "is not a battlefield section for card", card.id, "entering", attackSection)
     }
 
     if (!card.isTapped) toTap.push(card)
@@ -375,7 +328,6 @@ async function rememberOrigin(attackSection, transitionCards) {
   if (changed) game.data.CombatEnd.origins = origins
 
   if (isAutoTapOn() && toTap.length > 0) {
-    combatLog("rememberOrigin: tapping", toTap.length, "attacker(s)")
     await functions.updateCards(toTap, { isTapped: true })
     await functions.repositionCards()
   }
@@ -389,7 +341,6 @@ async function endAttack() {
     for (const card of cards?.[section] ?? []) {
       if (String(card?.owner) !== String(game.playerId)) continue
       const origin = origins[card.id]
-      if (!origin) combatLog("endAttack: no origin recorded for card", card.id, "-> " + DEFAULT_ORIGIN_SECTION)
       const destination = origin?.section ?? DEFAULT_ORIGIN_SECTION
       if (!byDestination[destination]) byDestination[destination] = []
       byDestination[destination].push(card)
@@ -399,12 +350,10 @@ async function endAttack() {
 
   const destinations = Object.keys(byDestination)
   if (destinations.length === 0) {
-    combatLog("endAttack: no attacking card of mine")
     return
   }
 
   for (const destination of destinations) {
-    combatLog("endAttack:", byDestination[destination].length, "card(s) back to", destination)
     await functions.moveCards(byDestination[destination], destination)
   }
 
@@ -435,7 +384,6 @@ function initCommanderTax() {
     name: functions.getCardData(card)?.name ?? "",
     casts: 0,
   }))
-  combatLog("initCommanderTax:", game.data.CommanderTax.entries.map(e => e.name).join(", ") || "no commander")
 }
 
 /** Cherche dans toutes mes sections la carte dont la clé de commandant vaut key */
@@ -459,7 +407,6 @@ function commanderLeft(transitionCards) {
     if (!entry) continue
     entry.casts = (entry.casts ?? 0) + 1
     changed = true
-    combatLog("commanderLeft:", entry.name, "-> tax", entry.casts)
     functions.chatLog(`{{card}} tax is now at ${entry.casts}`, { card })
   }
   if (changed) game.data.CommanderTax.entries = entries
@@ -508,7 +455,6 @@ async function enterWithCounters(section, transitionCards) {
     if (!combatIsSet(value)) continue
 
     const counters = [{ value }, card.counters?.[1] ?? {}]
-    combatLog("enterWithCounters:", functions.getCardData(card)?.name?.en ?? card.id, "enters", section, "with", value)
     await functions.updateCards([card], { counters })
     await functions.repositionCards()
   }

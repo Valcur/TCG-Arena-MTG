@@ -876,6 +876,7 @@ async function modifyJsonFile(inputFilePath, outputFilePath, allCardsPath) {
     await processTranslationFile(FR_CARDS_PATH, 'fr', savedPrints);
 
     addTreacheryCards(result);
+    addCustomTokens(result);
 
     // Renommages manuels d'id (voir RENAMED_IDS en haut du fichier) — ajoute un alias pour
     // chaque ancien id vers son nouvel id, puis aplatit les chaînes éventuelles (A->B->C
@@ -958,6 +959,81 @@ function addTreacheryCards(cardList) {
     }
 }
 
+
+// --- Tokens absents de Scryfall, avec image hébergée dans Images/Cards ---
+// Chaque token est ajouté à la liste, et son id est ajouté au champ tokens de toutes les entrées
+// (oracle et impressions) dont le nom anglais figure dans producedBy.
+
+const CUSTOM_TOKEN_IMAGE_BASE = "https://valcur.github.io/TCG-Arena-MTG/Images/Cards/";
+
+const CUSTOM_TOKENS = [
+    {
+        id: "custom-token-banana",
+        name: "Banana",
+        typeLine: "Token Artifact — Banana",
+        type: "Artifact",
+        colors: [],
+        image: CUSTOM_TOKEN_IMAGE_BASE + "banana.jpg",
+        producedBy: ["Kibo, Uktabi Prince"]
+    },
+    {
+        id: "custom-token-jellyfish",
+        name: "Jellyfish",
+        typeLine: "Token Creature — Jellyfish",
+        type: "Creature",
+        colors: ["U"],
+        power: 1,
+        toughness: 1,
+        image: CUSTOM_TOKEN_IMAGE_BASE + "jellyfish.jpeg",
+        producedBy: ["Cynette, Jelly Drover"]
+    }
+];
+
+function addCustomTokens(cardList) {
+    for (const token of CUSTOM_TOKENS) {
+        const c = {
+            id: token.id,
+            name: { en: token.name },
+            type: token.type,
+            face: {
+                front: {
+                    name: { en: token.name },
+                    type: token.type,
+                    cost: '',
+                    isHorizontal: false,
+                    image: { en: token.image }
+                }
+            },
+            Colors: token.colors,
+            "Card type": token.typeLine,
+            "Color identity": token.colors,
+            set: "custom",
+            isHorizontal: false,
+            cost: 0,
+            _legal: {},
+            Rarity: "Common",
+            isToken: true
+        };
+        if (token.power !== undefined) c.power = token.power;
+        if (token.toughness !== undefined) c.toughness = token.toughness;
+        setCustomLegality(c, true, true);
+        setResultSafe(cardList, token.id, c, 'custom token');
+
+        let linked = 0;
+        Object.values(cardList).forEach((entry) => {
+            if (entry.aliasOf || !entry.name || !token.producedBy.includes(entry.name.en)) return;
+            const tokens = entry.tokens ? [...entry.tokens] : [];
+            if (!tokens.includes(token.id)) tokens.push(token.id);
+            entry.tokens = tokens;
+            linked++;
+        });
+        if (linked === 0) {
+            console.warn(`⚠️  Token "${token.name}" : aucune carte trouvée parmi ${token.producedBy.join(', ')}.`);
+        } else {
+            console.log(`  -> token "${token.name}" lié à ${linked} entrée(s)`);
+        }
+    }
+}
 
 const treacheryData = {
     "Guardian": [

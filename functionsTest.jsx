@@ -401,6 +401,17 @@ function initCommanderTax() {
   combatLog("initCommanderTax:", game.data.CommanderTax.entries.map(e => e.name).join(", ") || "no commander")
 }
 
+/** Cherche dans toutes mes sections la carte dont la clé de commandant vaut key */
+function findMyCardByKey(key) {
+  for (const sectionCards of Object.values(cards ?? {})) {
+    for (const card of sectionCards ?? []) {
+      if (String(card?.owner) !== String(game.playerId)) continue
+      if (commanderKey(card) === key) return card
+    }
+  }
+  return null
+}
+
 /** onCardsLeave de Commander : ajoute 1 au compteur de chacune de mes cartes de commandant qui quitte la zone, et l'annonce */
 function commanderLeft(transitionCards) {
   const entries = [...(game.data.CommanderTax.entries ?? [])]
@@ -412,16 +423,24 @@ function commanderLeft(transitionCards) {
     entry.casts = (entry.casts ?? 0) + 1
     changed = true
     combatLog("commanderLeft:", entry.name, "-> tax", entry.casts)
-    functions.chatLog(`Commander tax is now at ${entry.casts}`)
+    functions.chatLog(`{{card}} tax is now at ${entry.casts}`, { card })
   }
   if (changed) game.data.CommanderTax.entries = entries
 }
 
 /** Modification manuelle d'un compteur de taxe */
 function setCommanderTax(key, value) {
-  const entries = (game.data.CommanderTax.entries ?? []).map(e => (e.key === key ? { ...e, casts: Number(value) || 0 } : e))
+  const casts = Number(value) || 0
+  const entries = (game.data.CommanderTax.entries ?? []).map(e => (e.key === key ? { ...e, casts } : e))
   game.data.CommanderTax.entries = entries
-  functions.chatLog(`Commander tax is now at ${value}`)
+
+  const card = findMyCardByKey(key)
+  if (card) {
+    functions.chatLog(`{{card}} tax is now at ${casts}`, { card })
+  } else {
+    const name = entries.find(e => e.key === key)?.name ?? "Commander"
+    functions.chatLog(`${name} tax is now at ${casts}`)
+  }
 }
 
 // ─────────────────────────────── Marqueurs d'entrée sur le champ de bataille ───────────────────────────────

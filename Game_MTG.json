@@ -234,8 +234,188 @@
         }
       ],
       "sections": {
+        "sharedZone": {
+          "height": 12,
+          "layout": {
+            "direction": "row",
+            "style": {
+              "--combat-lane-gap": "1vh",
+              "--combat-lane-padding": "0.5vh",
+              "--combat-label-height": "1.4vh",
+              "width": "100%",
+              "height": "100%",
+              "alignItems": "center",
+              "gap": "var(--combat-lane-gap)"
+            },
+            "content": [
+              {
+                "section": "CombatEnd"
+              },
+              {
+                "direction": "row",
+                "style": {
+                  "flex": "1 1 0",
+                  "minWidth": "0",
+                  "height": "100%",
+                  "gap": "var(--combat-lane-gap)",
+                  "alignItems": "center"
+                },
+                "content": [
+                  {
+                    "direction": "column",
+                    "style": {
+                      "position": "relative",
+                      "flex": "1 1 0",
+                      "minWidth": "0"
+                    },
+                    "content": [
+                      {
+                        "section": "CombatLane1",
+                        "style": {
+                          "position": "absolute",
+                          "inset": "0"
+                        }
+                      },
+                      {
+                        "direction": "row",
+                        "style": {
+                          "padding": "0",
+                          "paddingTop": "var(--combat-label-height)"
+                        },
+                        "content": [
+                          {
+                            "section": "Attack1",
+                            "style": {
+                              "flex": "1 1 0",
+                              "minWidth": "0",
+                              "padding": "0"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "direction": "column",
+                    "style": {
+                      "position": "relative",
+                      "flex": "1 1 0",
+                      "minWidth": "0"
+                    },
+                    "content": [
+                      {
+                        "section": "CombatLane2",
+                        "style": {
+                          "position": "absolute",
+                          "inset": "0"
+                        }
+                      },
+                      {
+                        "direction": "row",
+                        "style": {
+                          "padding": "0",
+                          "paddingTop": "var(--combat-label-height)"
+                        },
+                        "content": [
+                          {
+                            "section": "Attack2",
+                            "style": {
+                              "flex": "1 1 0",
+                              "minWidth": "0",
+                              "padding": "0"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "optional": {
+                      "key": "Attackers 2"
+                    }
+                  },
+                  {
+                    "direction": "column",
+                    "style": {
+                      "position": "relative",
+                      "flex": "1 1 0",
+                      "minWidth": "0"
+                    },
+                    "content": [
+                      {
+                        "section": "CombatLane3",
+                        "style": {
+                          "position": "absolute",
+                          "inset": "0"
+                        }
+                      },
+                      {
+                        "direction": "row",
+                        "style": {
+                          "padding": "0",
+                          "paddingTop": "var(--combat-label-height)"
+                        },
+                        "content": [
+                          {
+                            "section": "Attack3",
+                            "style": {
+                              "flex": "1 1 0",
+                              "minWidth": "0",
+                              "padding": "0"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "optional": {
+                      "key": "Attackers 3"
+                    }
+                  },
+                  {
+                    "direction": "column",
+                    "style": {
+                      "position": "relative",
+                      "flex": "1 1 0",
+                      "minWidth": "0"
+                    },
+                    "content": [
+                      {
+                        "section": "CombatLane4",
+                        "style": {
+                          "position": "absolute",
+                          "inset": "0"
+                        }
+                      },
+                      {
+                        "direction": "row",
+                        "style": {
+                          "padding": "0",
+                          "paddingTop": "var(--combat-label-height)"
+                        },
+                        "content": [
+                          {
+                            "section": "Attack4",
+                            "style": {
+                              "flex": "1 1 0",
+                              "minWidth": "0",
+                              "padding": "0"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "optional": {
+                      "key": "Attackers 4"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
         "layout": {
           "direction": "column",
+          "style": {
+            "marginTop": "-1vh"
+          },
           "content": [
             {
               "direction": "row",
@@ -243,22 +423,47 @@
                 {
                   "direction": "row",
                   "style": {
-                    "width": "auto"
+                    "width": "auto",
+                    "alignItems": "flex-start"
                   },
                   "optional": {
                     "key": "Counters"
                   },
                   "content": [
                     {
-                      "section": "Counters"
+                      "section": "Counters",
+                      "style": {
+                        "height": "fit-content",
+                        "flex": "0 0 auto"
+                      }
                     }
                   ]
                 },
                 {
-                  "section": "Commander",
+                  "direction": "column",
                   "style": {
-                    "width": "15vh"
-                  }
+                    "width": "15vh",
+                    "gap": "0.5vh",
+                    "justifyContent": "flex-start"
+                  },
+                  "content": [
+                    {
+                      "section": "CommanderTax",
+                      "style": {
+                        "alignSelf": "stretch",
+                        "width": "100%",
+                        "flex": "0 0 auto",
+                        "height": "4vh"
+                      }
+                    },
+                    {
+                      "section": "Commander",
+                      "style": {
+                        "width": "100%",
+                        "flex": "0 0 auto"
+                      }
+                    }
+                  ]
                 },
                 {
                   "section": "Creatures"
@@ -328,37 +533,49 @@
         "sectionsDict": {
           "Creatures": {
             "isHidden": "no",
-            "height": "MEDIUM",
+            "height": 19,
             "alignment": "CENTER",
-            "isHorizontalAllowed": true
+            "isHorizontalAllowed": true,
+            "events": {
+              "onCardsEnter": "await enterWithCounters('Creatures', transitionCards)"
+            }
           },
           "Mana": {
             "isHidden": "no",
-            "height": "SMALL",
+            "height": 12,
             "alignment": "START",
-            "isHorizontalAllowed": false
+            "isHorizontalAllowed": false,
+            "events": {
+              "onCardsEnter": "await enterWithCounters('Mana', transitionCards)"
+            }
           },
           "Other": {
             "isHidden": "no",
-            "height": "SMALL",
+            "height": 12,
             "alignment": "END",
-            "isHorizontalAllowed": true
+            "isHorizontalAllowed": true,
+            "events": {
+              "onCardsEnter": "await enterWithCounters('Other', transitionCards)"
+            }
           },
           "Temporary": {
             "isHidden": "no",
-            "height": "SMALL",
+            "height": 12,
             "alignment": "END",
-            "isHorizontalAllowed": false
+            "isHorizontalAllowed": false,
+            "events": {
+              "onCardsEnter": "await enterWithCounters('Temporary', transitionCards)"
+            }
           },
           "ExtraDeck": {
             "isHidden": "yes",
-            "height": "SMALL",
+            "height": 12,
             "alignment": "DECK",
             "displayedTitle": "Extra Deck"
           },
           "Commander": {
             "isHidden": "no",
-            "height": "SMALL",
+            "height": 12,
             "alignment": "START",
             "isHorizontalAllowed": true,
             "noQuickActions": true,
@@ -369,6 +586,9 @@
                 "destination": "Stack"
               },
               "image": "https://cdn.imgchest.com/files/1854412754b9.png"
+            },
+            "events": {
+              "onCardsLeave": "commanderLeft(transitionCards)"
             }
           },
           "Counters": {
@@ -385,181 +605,690 @@
               "type": "div",
               "props": {
                 "style": {
-                  "--white-color": "#F8F6D8",
-                  "--blue-color": "#0E68AB",
-                  "--black-color": "#150B00",
-                  "--red-color": "#D3202A",
-                  "--green-color": "#00733E",
-                  "--grey-color": "#CAC5C0",
-                  "width": "18vh",
-                  "height": "13vh",
-                  "borderRadius": "0.5vh",
-                  "marginRight": "0.5vh"
-                },
-                "className": "d-flex justify-content-between"
+                  "--white-color": "#FFFBD5",
+                  "--blue-color": "#AAE0FA",
+                  "--black-color": "#CBC2BF",
+                  "--red-color": "#F9AA8F",
+                  "--green-color": "#9BD3AE",
+                  "--grey-color": "#CCC2C0",
+                  "--mana-symbol-size": "2.2vh",
+                  "--mana-input-width": "4vh",
+                  "--mana-row-bg": "rgba(0, 0, 0, 0.3)",
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(2, auto)",
+                  "gap": "0.7vh 1.1vh",
+                  "alignSelf": "flex-start",
+                  "--mana-blur": "blur(0.6vh)",
+                  "marginRight": "1vh"
+                }
               },
               "children": [
                 {
                   "type": "div",
                   "props": {
-                    "className": "d-flex justify-content-between flex-column"
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--white-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
                   },
                   "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "White mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--white-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/W.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
                         }
-                      },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.white }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.white = value; functions.chatLog('White counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
+                      }
                     },
                     {
-                      "type": "div",
+                      "type": "input-number",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "value": "{{ game.data.Counters.white }}",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--blue-color)"
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.blue }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.blue = value; functions.chatLog('Blue counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "div",
-                      "props": {
-                        "className": "d-flex gap-2 align-items-center",
-                        "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--black-color)"
-                        }
-                      },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.black }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.black = value; functions.chatLog('Black counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
+                      "onChange": "game.data.Counters.white = value; functions.chatLog('White mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
                     }
                   ]
                 },
                 {
                   "type": "div",
                   "props": {
-                    "className": "d-flex justify-content-between flex-column"
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--red-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
                   },
                   "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "Red mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--red-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/R.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.red }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.red }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.red = value; functions.chatLog('Red counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
-                    },
+                      "onChange": "game.data.Counters.red = value; functions.chatLog('Red mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--blue-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "Blue mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--green-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/U.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.blue }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.green }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.green = value; functions.chatLog('Green counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
-                    },
+                      "onChange": "game.data.Counters.blue = value; functions.chatLog('Blue mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--green-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "Green mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--grey-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/G.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.green }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.grey }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.grey = value; functions.chatLog('Grey counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                      "onChange": "game.data.Counters.green = value; functions.chatLog('Green mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--black-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "div",
+                      "props": {
+                        "title": "Black mana",
+                        "style": {
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/B.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
                         }
-                      ]
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.black }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
+                        }
+                      },
+                      "onChange": "game.data.Counters.black = value; functions.chatLog('Black mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--grey-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "div",
+                      "props": {
+                        "title": "Colorless mana",
+                        "style": {
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/C.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.grey }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
+                        }
+                      },
+                      "onChange": "game.data.Counters.grey = value; functions.chatLog('Colorless mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
                     }
                   ]
                 }
               ]
+            }
+          },
+          "Attack1": {
+            "isHidden": "no",
+            "height": 10,
+            "alignment": "CENTER",
+            "isHorizontalAllowed": true,
+            "events": {
+              "onCardsEnter": "await rememberOrigin('Attack1', transitionCards)"
+            }
+          },
+          "Attack2": {
+            "isHidden": "no",
+            "height": 10,
+            "alignment": "CENTER",
+            "isHorizontalAllowed": true,
+            "events": {
+              "onCardsEnter": "await rememberOrigin('Attack2', transitionCards)"
+            }
+          },
+          "Attack3": {
+            "isHidden": "no",
+            "height": 10,
+            "alignment": "CENTER",
+            "isHorizontalAllowed": true,
+            "events": {
+              "onCardsEnter": "await rememberOrigin('Attack3', transitionCards)"
+            }
+          },
+          "Attack4": {
+            "isHidden": "no",
+            "height": 10,
+            "alignment": "CENTER",
+            "isHorizontalAllowed": true,
+            "events": {
+              "onCardsEnter": "await rememberOrigin('Attack4', transitionCards)"
+            }
+          },
+          "CombatEnd": {
+            "type": "custom",
+            "defaultValue": {
+              "playerId": null,
+              "position": null,
+              "pseudo": "",
+              "active": false,
+              "knownPlayers": [],
+              "origins": {},
+              "autoTap": true
+            },
+            "blueprint": {
+              "type": "div",
+              "props": {
+                "className": "d-flex flex-column",
+                "style": {
+                  "gap": "0.5vh",
+                  "marginLeft": "var(--combat-lane-padding)"
+                }
+              },
+              "children": [
+                {
+                  "type": "button",
+                  "props": {
+                    "title": "{{ game.data.CombatEnd.autoTap === false ? 'Auto-tap attackers: off' : 'Auto-tap attackers: on' }}",
+                    "style": {
+                      "width": "3.4vh",
+                      "height": "3.4vh",
+                      "padding": "0",
+                      "backgroundImage": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%277%27%20y%3D%274%27%20width%3D%2710%27%20height%3D%2714%27%20rx%3D%271.5%27%20transform%3D%27rotate%2845%2012%2011%29%27/%3E%3C/svg%3E\")",
+                      "backgroundRepeat": "no-repeat",
+                      "backgroundPosition": "center",
+                      "backgroundSize": "65%",
+                      "opacity": "{{ game.data.CombatEnd.autoTap === false ? 0.4 : 1 }}"
+                    }
+                  },
+                  "onClick": "toggleAutoTap()"
+                },
+                {
+                  "type": "button",
+                  "props": {
+                    "title": "End attack: return your attacking cards to where they came from",
+                    "style": {
+                      "width": "3.4vh",
+                      "height": "3.4vh",
+                      "padding": "0",
+                      "backgroundImage": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2014%204%209l5-5%27/%3E%3Cpath%20d%3D%27M4%209h10.5a5.5%205.5%200%200%201%200%2011H11%27/%3E%3C/svg%3E\")",
+                      "backgroundRepeat": "no-repeat",
+                      "backgroundPosition": "center",
+                      "backgroundSize": "60%"
+                    }
+                  },
+                  "onClick": "await endAttack()"
+                }
+              ]
+            },
+            "events": {
+              "onPlayersReady": "await combatInit()",
+              "onNewTurn": "await combatNewTurn()",
+              "onOpponentUpdate": "combatOnOpponent(opponentGame)"
+            }
+          },
+          "CombatLane1": {
+            "type": "custom",
+            "defaultValue": {},
+            "blueprint": {
+              "type": "div",
+              "props": {
+                "style": {
+                  "width": "100%",
+                  "height": "100%",
+                  "display": "flex",
+                  "flexDirection": "column"
+                }
+              },
+              "children": [
+                {
+                  "type": "div",
+                  "props": {
+                    "style": {
+                      "padding": "0 0.2vh",
+                      "fontSize": "1.2vh",
+                      "lineHeight": "1.4vh",
+                      "marginTop": "-0.2vh",
+                      "whiteSpace": "nowrap",
+                      "overflow": "hidden",
+                      "textOverflow": "ellipsis",
+                      "color": "{{ game.data.CombatLanes.lanes[0]?.isMe ? 'var(--main-color)' : 'inherit' }}",
+                      "fontWeight": "{{ game.data.CombatLanes.lanes[0]?.isMe ? '700' : '400' }}",
+                      "flex": "0 0 auto",
+                      "height": "var(--combat-label-height)"
+                    }
+                  },
+                  "children": "{{ game.data.CombatLanes.lanes[0]?.pseudo ?? 'Opponent 1' }}"
+                }
+              ]
+            }
+          },
+          "CombatLane2": {
+            "type": "custom",
+            "defaultValue": {},
+            "blueprint": {
+              "type": "div",
+              "props": {
+                "style": {
+                  "width": "100%",
+                  "height": "100%",
+                  "display": "flex",
+                  "flexDirection": "column"
+                }
+              },
+              "children": [
+                {
+                  "type": "div",
+                  "props": {
+                    "style": {
+                      "padding": "0 0.2vh",
+                      "fontSize": "1.2vh",
+                      "lineHeight": "1.4vh",
+                      "whiteSpace": "nowrap",
+                      "overflow": "hidden",
+                      "textOverflow": "ellipsis",
+                      "color": "{{ game.data.CombatLanes.lanes[1]?.isMe ? 'var(--main-color)' : 'inherit' }}",
+                      "fontWeight": "{{ game.data.CombatLanes.lanes[1]?.isMe ? '700' : '400' }}",
+                      "flex": "0 0 auto",
+                      "height": "var(--combat-label-height)"
+                    }
+                  },
+                  "children": "{{ game.data.CombatLanes.lanes[1]?.pseudo ?? 'Opponent 2' }}"
+                }
+              ]
+            }
+          },
+          "CombatLane3": {
+            "type": "custom",
+            "defaultValue": {},
+            "blueprint": {
+              "type": "div",
+              "props": {
+                "style": {
+                  "width": "100%",
+                  "height": "100%",
+                  "display": "flex",
+                  "flexDirection": "column"
+                }
+              },
+              "children": [
+                {
+                  "type": "div",
+                  "props": {
+                    "style": {
+                      "padding": "0 0.2vh",
+                      "fontSize": "1.2vh",
+                      "lineHeight": "1.4vh",
+                      "whiteSpace": "nowrap",
+                      "overflow": "hidden",
+                      "textOverflow": "ellipsis",
+                      "color": "{{ game.data.CombatLanes.lanes[2]?.isMe ? 'var(--main-color)' : 'inherit' }}",
+                      "fontWeight": "{{ game.data.CombatLanes.lanes[2]?.isMe ? '700' : '400' }}",
+                      "flex": "0 0 auto",
+                      "height": "var(--combat-label-height)"
+                    }
+                  },
+                  "children": "{{ game.data.CombatLanes.lanes[2]?.pseudo ?? 'Opponent 3' }}"
+                }
+              ]
+            }
+          },
+          "CombatLane4": {
+            "type": "custom",
+            "defaultValue": {},
+            "blueprint": {
+              "type": "div",
+              "props": {
+                "style": {
+                  "width": "100%",
+                  "height": "100%",
+                  "display": "flex",
+                  "flexDirection": "column"
+                }
+              },
+              "children": [
+                {
+                  "type": "div",
+                  "props": {
+                    "style": {
+                      "padding": "0 0.2vh",
+                      "fontSize": "1.2vh",
+                      "lineHeight": "1.4vh",
+                      "whiteSpace": "nowrap",
+                      "overflow": "hidden",
+                      "textOverflow": "ellipsis",
+                      "color": "{{ game.data.CombatLanes.lanes[3]?.isMe ? 'var(--main-color)' : 'inherit' }}",
+                      "fontWeight": "{{ game.data.CombatLanes.lanes[3]?.isMe ? '700' : '400' }}",
+                      "flex": "0 0 auto",
+                      "height": "var(--combat-label-height)"
+                    }
+                  },
+                  "children": "{{ game.data.CombatLanes.lanes[3]?.pseudo ?? 'Opponent 4' }}"
+                }
+              ]
+            }
+          },
+          "CombatLanes": {
+            "type": "custom",
+            "defaultValue": {
+              "players": {},
+              "lanes": [
+                {
+                  "pseudo": "Opponent 1",
+                  "isMe": false
+                },
+                {
+                  "pseudo": "Opponent 2",
+                  "isMe": false
+                },
+                {
+                  "pseudo": "Opponent 3",
+                  "isMe": false
+                },
+                {
+                  "pseudo": "Opponent 4",
+                  "isMe": false
+                }
+              ]
+            },
+            "blueprint": {}
+          },
+          "CommanderTax": {
+            "type": "custom",
+            "defaultValue": {
+              "entries": []
+            },
+            "blueprint": {
+              "type": "div",
+              "props": {
+                "style": {
+                  "--tax-color": "#CCC2C0",
+                  "--mana-symbol-size": "2.2vh",
+                  "--mana-input-width": "3vh",
+                  "--mana-row-bg": "rgba(0, 0, 0, 0.3)",
+                  "--mana-blur": "blur(0.6vh)",
+                  "width": "100%",
+                  "display": "grid",
+                  "height": "4vh",
+                  "alignItems": "center"
+                }
+              },
+              "children": [
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--tax-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)",
+                      "gridArea": "1 / 1",
+                      "justifySelf": "start",
+                      "visibility": "hidden",
+                      "pointerEvents": "none"
+                    },
+                    "aria-hidden": "true"
+                  },
+                  "children": [
+                    {
+                      "type": "div",
+                      "props": {
+                        "style": {
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/2.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": 0,
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "style": {
+                      "gridArea": "1 / 1",
+                      "display": "flex",
+                      "alignItems": "center",
+                      "justifyContent": "space-between",
+                      "gap": "0.5vh",
+                      "width": "100%"
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "loop",
+                      "iterable": "{{ (game.data.CommanderTax.entries ?? []).slice(0, 2) }}",
+                      "template": {
+                        "type": "div",
+                        "props": {
+                          "className": "d-flex align-items-center",
+                          "style": {
+                            "gap": "0.5vh",
+                            "padding": "0.25vh 0.4vh",
+                            "borderRadius": "var(--bs-border-radius)",
+                            "backgroundColor": "var(--mana-row-bg)",
+                            "border": "0.2vh solid var(--tax-color)",
+                            "backdropFilter": "var(--mana-blur)",
+                            "WebkitBackdropFilter": "var(--mana-blur)"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "div",
+                            "props": {
+                              "title": "Commander tax",
+                              "style": {
+                                "width": "var(--mana-symbol-size)",
+                                "height": "var(--mana-symbol-size)",
+                                "flexShrink": "0",
+                                "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/2.svg)",
+                                "backgroundSize": "contain",
+                                "backgroundRepeat": "no-repeat",
+                                "backgroundPosition": "center",
+                                "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                              }
+                            }
+                          },
+                          {
+                            "type": "input-number",
+                            "props": {
+                              "value": "{{ item.casts }}",
+                              "style": {
+                                "width": "var(--mana-input-width)",
+                                "--input-background-color": "transparent"
+                              }
+                            },
+                            "onChange": "setCommanderTax(item.key, value)"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "events": {
+              "onPlayersReady": "initCommanderTax()"
             }
           }
         }
@@ -642,14 +1371,19 @@
                 {
                   "direction": "row",
                   "style": {
-                    "width": "auto"
+                    "width": "auto",
+                    "alignItems": "flex-start"
                   },
                   "optional": {
                     "key": "Counters"
                   },
                   "content": [
                     {
-                      "section": "Counters"
+                      "section": "Counters",
+                      "style": {
+                        "height": "fit-content",
+                        "flex": "0 0 auto"
+                      }
                     }
                   ]
                 },
@@ -759,177 +1493,285 @@
               "type": "div",
               "props": {
                 "style": {
-                  "--white-color": "#F8F6D8",
-                  "--blue-color": "#0E68AB",
-                  "--black-color": "#150B00",
-                  "--red-color": "#D3202A",
-                  "--green-color": "#00733E",
-                  "--grey-color": "#CAC5C0",
-                  "width": "18vh",
-                  "height": "13vh",
-                  "borderRadius": "0.5vh",
-                  "marginRight": "0.5vh"
-                },
-                "className": "d-flex justify-content-between"
+                  "--white-color": "#FFFBD5",
+                  "--blue-color": "#AAE0FA",
+                  "--black-color": "#CBC2BF",
+                  "--red-color": "#F9AA8F",
+                  "--green-color": "#9BD3AE",
+                  "--grey-color": "#CCC2C0",
+                  "--mana-symbol-size": "2.2vh",
+                  "--mana-input-width": "4vh",
+                  "--mana-row-bg": "rgba(0, 0, 0, 0.3)",
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(2, auto)",
+                  "gap": "0.7vh 1.1vh",
+                  "alignSelf": "flex-start",
+                  "--mana-blur": "blur(0.6vh)",
+                  "marginRight": "1vh"
+                }
               },
               "children": [
                 {
                   "type": "div",
                   "props": {
-                    "className": "d-flex justify-content-between flex-column"
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--white-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
                   },
                   "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "White mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--white-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/W.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
                         }
-                      },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.white }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.white = value; functions.chatLog('White counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
+                      }
                     },
                     {
-                      "type": "div",
+                      "type": "input-number",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "value": "{{ game.data.Counters.white }}",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--blue-color)"
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.blue }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.blue = value; functions.chatLog('Blue counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "div",
-                      "props": {
-                        "className": "d-flex gap-2 align-items-center",
-                        "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--black-color)"
-                        }
-                      },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.black }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.black = value; functions.chatLog('Black counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
+                      "onChange": "game.data.Counters.white = value; functions.chatLog('White mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
                     }
                   ]
                 },
                 {
                   "type": "div",
                   "props": {
-                    "className": "d-flex justify-content-between flex-column"
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--red-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
                   },
                   "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "Red mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--red-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/R.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.red }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.red }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.red = value; functions.chatLog('Red counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
-                    },
+                      "onChange": "game.data.Counters.red = value; functions.chatLog('Red mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--blue-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "Blue mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--green-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/U.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.blue }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.green }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.green = value; functions.chatLog('Green counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
-                        }
-                      ]
-                    },
+                      "onChange": "game.data.Counters.blue = value; functions.chatLog('Blue mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--green-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
                     {
                       "type": "div",
                       "props": {
-                        "className": "d-flex gap-2 align-items-center",
+                        "title": "Green mana",
                         "style": {
-                          "padding": "0.2rem",
-                          "borderRadius": "0.5vh",
-                          "backgroundColor": "var(--grey-color)"
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/G.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.green }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
                         }
                       },
-                      "children": [
-                        {
-                          "type": "input-number",
-                          "props": {
-                            "value": "{{ game.data.Counters.grey }}",
-                            "style": {
-                              "width": "8vh",
-                              "--input-background-color": "#18293d57"
-                            }
-                          },
-                          "onChange": "game.data.Counters.grey = value; functions.chatLog('Grey counter is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                      "onChange": "game.data.Counters.green = value; functions.chatLog('Green mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--black-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "div",
+                      "props": {
+                        "title": "Black mana",
+                        "style": {
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/B.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
                         }
-                      ]
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.black }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
+                        }
+                      },
+                      "onChange": "game.data.Counters.black = value; functions.chatLog('Black mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "props": {
+                    "className": "d-flex align-items-center",
+                    "style": {
+                      "gap": "0.5vh",
+                      "padding": "0.25vh 0.4vh",
+                      "borderRadius": "var(--bs-border-radius)",
+                      "backgroundColor": "var(--mana-row-bg)",
+                      "border": "0.2vh solid var(--grey-color)",
+                      "backdropFilter": "var(--mana-blur)",
+                      "WebkitBackdropFilter": "var(--mana-blur)"
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "div",
+                      "props": {
+                        "title": "Colorless mana",
+                        "style": {
+                          "width": "var(--mana-symbol-size)",
+                          "height": "var(--mana-symbol-size)",
+                          "flexShrink": "0",
+                          "backgroundImage": "url(https://svgs.scryfall.io/card-symbols/C.svg)",
+                          "backgroundSize": "contain",
+                          "backgroundRepeat": "no-repeat",
+                          "backgroundPosition": "center",
+                          "filter": "drop-shadow(0 0.1vh 0.15vh rgba(0, 0, 0, 0.6))"
+                        }
+                      }
+                    },
+                    {
+                      "type": "input-number",
+                      "props": {
+                        "value": "{{ game.data.Counters.grey }}",
+                        "style": {
+                          "width": "var(--mana-input-width)",
+                          "--input-background-color": "transparent"
+                        }
+                      },
+                      "onChange": "game.data.Counters.grey = value; functions.chatLog('Colorless mana is now at ' + value + ' (' + (delta > 0 ? '+' + delta : delta) + ')')"
                     }
                   ]
                 }
@@ -981,7 +1823,20 @@
           "content": [
             {
               "direction": "row",
+              "style": {
+                "position": "relative"
+              },
               "content": [
+                {
+                  "section": "CommanderTax",
+                  "style": {
+                    "position": "absolute",
+                    "left": "0",
+                    "bottom": "0",
+                    "width": "15vh",
+                    "height": "4vh"
+                  }
+                },
                 {
                   "section": "Creatures",
                   "style": {
@@ -1184,10 +2039,30 @@
                   ]
                 },
                 {
-                  "section": "Commander",
+                  "direction": "column",
                   "style": {
-                    "width": "15vh"
-                  }
+                    "width": "15vh",
+                    "gap": "0.5vh",
+                    "justifyContent": "flex-start"
+                  },
+                  "content": [
+                    {
+                      "section": "CommanderTax",
+                      "style": {
+                        "alignSelf": "stretch",
+                        "width": "100%",
+                        "flex": "0 0 auto",
+                        "height": "4vh"
+                      }
+                    },
+                    {
+                      "section": "Commander",
+                      "style": {
+                        "width": "100%",
+                        "flex": "0 0 auto"
+                      }
+                    }
+                  ]
                 },
                 {
                   "section": "Creatures"
@@ -1207,7 +2082,8 @@
                   "section": "MyIdentity",
                   "style": {
                     "marginLeft": "5.125vh",
-                    "marginTop": "-2.5rem"
+                    "marginTop": "-1.6rem",
+                    "padding": "0.2vh 0.6vh"
                   }
                 },
                 {
@@ -1299,7 +2175,7 @@
   "scriptsUrls": [
     "https://valcur.github.io/TCG-Arena-MTG/functions.jsx"
   ],
-  "customHelp": "The app will tap cards in your mana section without looking at colors when paying the cost of cards. It will consider all cards in the resource section like a card that produce 1 mana (artifacts producing mana can be put in this section to be used automatically when paying mana costs). If you are expecting reactions from a permanent you play, remember that all cards can be put in the stack to resolve interactions.",
+  "customHelp": "If you are expecting reactions from a permanent you play, remember that all cards can be put in the stack to resolve interactions.",
   "cards": {
     "dataUrl": "https://valcur.github.io/TCG-Arena-MTG/MTGCards.json",
     "cardBack": "https://backs.scryfall.io/large/2/2/222b7a3b-2321-4d4c-af19-19338b134971.jpg",
